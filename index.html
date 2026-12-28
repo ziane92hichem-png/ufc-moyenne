@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة معدل UFC — جامعة التكوين المتواصل | HiTech AI</title>
+<meta name="description" content="احسب معدل مقاييسك ومعدلك العام في جامعة التكوين المتواصل UFC بنظام 60/40 الجديد أو 50/50 القديم، واعرف شحال لازمك في الامتحان باش توصل 10.">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel2:#16223c; --line:#243355;
+  --text:#e8eef9; --muted:#9db0d0; --accent:#2dd4a7; --accent-d:#0e2a23;
+  --ok:#2dd4a7; --ko:#fb7185; --warn:#fbbf24; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;
+  background-image:radial-gradient(900px 420px at 85% -10%,#14324a55,transparent 60%);}
+.num{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+.wrap{max-width:880px;margin:0 auto;padding:18px 14px 56px}
+header.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{width:44px;height:44px;border-radius:11px;background:var(--accent-d);border:1px solid var(--accent);
+  display:grid;place-items:center;font-weight:800;color:var(--accent);font-size:19px;flex:none}
+header.top h1{font-size:21px;margin:0;line-height:1.3}
+header.top p{margin:0;color:var(--muted);font-size:13px}
+.brand{margin-inline-start:auto;text-align:left;color:var(--muted);font-size:12px;flex:none}
+.brand b{color:var(--accent);display:block;font-size:14px;letter-spacing:.4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0}
+.card h2{margin:0 0 10px;font-size:16px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.modes label{border:1px solid var(--line);border-radius:11px;padding:10px;padding-inline-start:36px;cursor:pointer;background:var(--panel2);font-size:13px;position:relative}
+.modes label:has(input:checked){border-color:var(--accent);background:var(--accent-d)}
+.modes input{accent-color:var(--accent);position:absolute;inset-inline-start:13px;top:14px;width:16px;height:16px;margin:0}
+.modes small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+.note{color:var(--warn);font-size:13px;margin:12px 2px 0}
+.result{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.result .big{font-size:56px;font-weight:800;line-height:1}
+.result .big small{font-size:19px;color:var(--muted);font-weight:400}
+.ok{color:var(--ok)} .ko{color:var(--ko)}
+#mention{font-size:17px;font-weight:700}
+.stats{display:flex;gap:22px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.stats b{color:var(--text);font-size:16px;display:block}
+.barwrap{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:14px;position:relative}
+#bar{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s}
+#bar.ko{background:var(--ko)}
+.barwrap::after{content:"";position:absolute;inset-inline-start:50%;top:0;bottom:0;width:2px;background:#ffffff55}
+.module{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin:11px 0}
+.m-head{display:flex;align-items:center;gap:9px}
+.m-num{width:26px;height:26px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:13px;color:var(--muted);flex:none}
+.m-name{flex:1;min-width:0}
+.del{background:none;border:1px solid var(--line);color:var(--muted);border-radius:9px;width:34px;height:34px;cursor:pointer;flex:none}
+.del:hover{color:var(--ko);border-color:var(--ko)}
+.m-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:11px}
+label{font-size:12.5px;color:var(--muted);display:block}
+label small{color:var(--accent)}
+input,select{width:100%;margin-top:4px;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+input.bad{border-color:var(--ko);outline-color:var(--ko)}
+input:disabled{opacity:.38}
+.m-foot{display:flex;justify-content:space-between;align-items:center;margin-top:11px;
+  border-top:1px dashed var(--line);padding-top:9px;color:var(--muted);font-size:13.5px}
+.m-foot b{font-size:21px;color:var(--text)}
+.m-foot b.ok{color:var(--ok)} .m-foot b.ko{color:var(--ko)}
+.hint{margin:8px 0 0;font-size:13.5px;color:var(--warn)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+button.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:11px;
+  padding:11px 16px;font-size:14.5px;cursor:pointer;font-family:inherit}
+button.btn:hover{border-color:var(--accent)}
+button.btn.primary{background:var(--accent);color:#06231b;border-color:var(--accent);font-weight:800}
+.fine{color:var(--muted);font-size:12.5px}
+.explain p{margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px;text-align:center}
+th{background:var(--panel2)}
+details{border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin:9px 0;background:var(--panel)}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);margin:8px 0 2px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+@media(max-width:640px){
+  .spec-controls{grid-template-columns:1fr!important}
+  .modes{grid-template-columns:1fr}
+  .m-grid{grid-template-columns:1fr 1fr}
+  .result .big{font-size:46px}
+  header.top h1{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  body{background:#fff;color:#111} .actions,.del,header.top .brand{display:none!important}
+  .card,.module,details{background:#fff;border-color:#bbb} input,select{background:#fff;color:#111;border-color:#bbb}
+  .note{color:#555} :root{--muted:#444;--text:#111}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo num">Σ</div>
+    <div>
+      <h1>حاسبة معدل UFC</h1>
+      <p>جامعة التكوين المتواصل — معدل المقياس والمعدل العام للسداسي</p>
+    </div>
+    <div class="brand"><b>HiTech AI</b>أدوات مجانية للطلبة</div>
+  </header>
+
+  <section class="card" aria-label="التخصص والسداسي">
+    <h2>تخصصك في UFC</h2>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px" class="spec-controls">
+      <label>ابحث في التخصصات الـ<span class="num">22</span>
+        <input id="specSearch" type="search" placeholder="مثال: محاسبة، قانون، إنجليزية…"></label>
+      <label>التخصص<select id="specSel"></select></label>
+      <label>السداسي<select id="semSel"></select></label>
+    </div>
+    <p class="fine" style="margin:10px 0 0">📌 قالب قابل للتعديل — عدّل المقاييس والمعاملات حسب مركزك وتخصصك. علامات كل تخصص/سداسي تتحفظ وحدها في جهازك. قائمة التخصصات من الصفحات الرسمية لجامعة التكوين المتواصل (تحقق 28 ديسمبر 2026)، والمقاييس أمثلة ماشي برنامجاً رسمياً.</p>
+  </section>
+
+  <section class="card" aria-label="نظام الحساب">
+    <h2>نظام الحساب</h2>
+    <div class="modes">
+      <label><input type="radio" name="mode" value="new" checked>الجديد 60/40 حسب نوع الوحدة
+        <small>أساسية: 60 امتحان / 40 نشاطات<br>استكشافية ومنهجية: 40 / 60<br>أفقية: 100 امتحان</small></label>
+      <label><input type="radio" name="mode" value="unified">60/40 موحّد
+        <small>أساسية واستكشافية ومنهجية:<br>60 امتحان / 40 نشاطات<br>أفقية: 100 امتحان</small></label>
+      <label><input type="radio" name="mode" value="old">القديم 50/50
+        <small>50 امتحان / 50 نشاطات<br>أفقية: 100 امتحان</small></label>
+    </div>
+    <p class="note">⚠️ النسب المتداولة بعد القرار الوزاري 2039 مازالت فيها قراءات مختلفة، وقد تختلف حسب المركز والتخصص. تأكد من مركزك قبل ما تعتمد النتيجة. المنصة مستقلة من HiTech AI وماشي رسمية من UFC.</p>
+  </section>
+
+  <section class="card result-card" aria-label="النتيجة">
+    <div class="result">
+      <div class="big"><span id="avg" class="num">—</span><small> /20</small></div>
+      <div>
+        <div id="mention">دخّل علامات مقياس واحد على الأقل</div>
+        <div class="stats">
+          <span>المقاييس المحسوبة<b id="counted" class="num">0 / 0</b></span>
+          <span>مجموع المعاملات<b id="coeffSum" class="num">—</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="barwrap"><div id="bar"></div></div>
+    <p class="fine">المقاييس الناقصة العلامات ما تدخلش في المعدل العام. الخط في الوسط هو عتبة النجاح 10.</p>
+  </section>
+
+  <div id="modules"></div>
+
+  <div class="actions">
+    <button class="btn primary" id="add">➕ زيد مقياس</button>
+    <button class="btn" id="example">مثال جاهز</button>
+    <button class="btn" id="copy">📋 نسخ النتيجة</button>
+    <button class="btn" id="print">🖨️ طباعة</button>
+    <button class="btn" id="install" hidden>📱 ثبّت التطبيق</button>
+    <button class="btn" id="clear">مسح الكل</button>
+  </div>
+  <p class="fine">علاماتك تتحفظ غير في هاتفك/حاسوبك (localStorage)، ما تتبعث لحتى جهة. بلا تسجيل وبلا تتبع.</p>
+
+  <section class="card explain">
+    <h2>كيفاش يتحسب المعدل؟</h2>
+    <p><b>معدل المقياس</b> = علامة النشاطات × نسبتها + علامة الامتحان × نسبته.</p>
+    <p>مثال في النظام الجديد، مقياس أساسي: نشاطات <span class="num">15</span> وامتحان <span class="num">10</span> ←
+      <span class="num">15×0.4 + 10×0.6 = 6 + 6 = 12.00</span></p>
+    <p><b>المعدل العام للسداسي</b> = مجموع (معدل كل مقياس × معامله) ÷ مجموع المعاملات.</p>
+    <table>
+      <tr><th>نوع الوحدة</th><th>الجديد حسب النوع</th><th>60/40 موحّد</th><th>القديم</th></tr>
+      <tr><td>أساسية</td><td class="num">40 نشاطات / 60 امتحان</td><td class="num">40 / 60</td><td class="num">50 / 50</td></tr>
+      <tr><td>استكشافية / منهجية</td><td class="num">60 نشاطات / 40 امتحان</td><td class="num">40 / 60</td><td class="num">50 / 50</td></tr>
+      <tr><td>أفقية</td><td class="num">100 امتحان</td><td class="num">100 امتحان</td><td class="num">100 امتحان</td></tr>
+    </table>
+    <p class="fine">الفرق بين الوضعين الأولين هو غير في الاستكشافية والمنهجية: إنفوغرافيك متداول يقول النسب معكوسة، ومقالات أخرى تقول نفس نسب الأساسية. على هذا خلّينا الاختيار عندك حتى يتوضح التطبيق في مركزك.</p>
+  </section>
+
+  <h2 style="font-size:16px;margin:20px 2px 6px">أسئلة شائعة</h2>
+  <details><summary>المقياس تاعي ما فيهش نشاطات، واش ندير؟</summary>
+    <p>بعض المقاييس تتقيّم بالامتحان فقط. في هذه الحالة اختر نوع «أفقية» (100% امتحان) أو اسأل مركزك على النسبة المطبقة، لأن الحاسبة ما تقدرش تعرف تنظيم كل تخصص.</p></details>
+  <details><summary>واش هي الوحدة الأفقية؟</summary>
+    <p>مقاييس كيما اللغات الأجنبية والإعلام الآلي عادة. في الأنظمة الثلاثة هنا تتحسب بالامتحان الحضوري 100%، وخانة النشاطات تتعطل وحدها.</p></details>
+  <details><summary>إذا المعدل العام فوق 10 ومقياس تحت 10، ناجح؟</summary>
+    <p>التعويض بين المقاييس والوحدات، وقواعد الانتقال والأرصدة، تبقى خاضعة للتنظيم الرسمي وإدارة مركزك. الحاسبة تعطيك المعدل الحسابي برك، ماشي قرار نجاح رسمي.</p></details>
+  <details><summary>شحال لازملي في الامتحان باش نوصل 10؟</summary>
+    <p>دخّل علامة النشاطات وخلّي خانة الامتحان فارغة، والحاسبة تقولك العلامة اللازمة في كل مقياس، ولا إذا 10 مضمونة أو مستحيلة.</p></details>
+
+  <footer>حاسبة معدل UFC — أداة مستقلة من HiTech AI، ماشي موقع رسمي لجامعة التكوين المتواصل.<br>
+  النتيجة تقديرية للمراجعة الشخصية، والمرجع الرسمي يبقى مركزك الجامعي.</footer>
+</div>
+<script src="specialties.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
